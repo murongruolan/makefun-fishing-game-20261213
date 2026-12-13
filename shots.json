@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-hooked-fight.jpg", "query": "?plate=fight" },
+  { "name": "2-waters-and-tides.jpg", "query": "?plate=atlas" },
+  { "name": "3-tackle-shop.jpg", "query": "?plate=shop" },
+  { "name": "4-day-worth-ledger.jpg", "query": "?plate=log" }
 ]

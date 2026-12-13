@@ -1,0 +1,6 @@
+game/** text eol=lf
+vendor/makefun-game.ts text eol=lf
+screenshots/*.jpg binary
+*.mjs text eol=lf
+main.ts text eol=lf
+shots.json text eol=lf
