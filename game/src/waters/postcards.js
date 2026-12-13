@@ -7,7 +7,7 @@ import { phases } from '../depth/eight-waters-and-four-day-phases.js'
 import { gold, cream, mint, navy } from '../ui/letterpress.js'
 
 // Draw the same coastline as the playable scene, cropped to the horizon.
-function postcard(p,water,phase,x,y,width) {
+export function postcard(p,water,phase,x,y,width) {
   const mask = p.box(x,y,width,73,navy,6)
   p.clip(mask,() => {
     p.local(x,y,0,width/1280,0.285,() => {

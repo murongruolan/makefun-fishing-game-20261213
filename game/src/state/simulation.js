@@ -1,5 +1,6 @@
 import { fly } from '../cast/trajectory.js'
-import { soak, nibble } from '../cast/feeding.js'
+import { soak } from '../cast/feeding.js'
+import { strikeWindow } from '../cast/strike-window.js'
 import { fightStep, weighIn } from '../fight/resolve.js'
 
 export function update(s,dt) {
@@ -16,8 +17,9 @@ export function update(s,dt) {
     case 'soak':
       soak(s,dt)
       break
+    case 'nibble':
     case 'bite':
-      nibble(s,dt)
+      strikeWindow(s,dt)
       break
     case 'fight':
       fightStep(s,dt)

@@ -9,6 +9,7 @@ const kit = '../kit/best-fishing-game-20261213-1200-kit'
 const vendor = 'vendor/makefun-game.ts'
 const original = read(join(kit,'starter',vendor))
 assert.ok(original.equals(read(vendor)))
+assert.equal(hash(original),'dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129')
 console.log('vendor matches:',hash(original))
 
 const [one,two] = process.argv.slice(2)
@@ -38,7 +39,8 @@ for (const file of files) {
   assert.ok(dossier.text.includes(content.toString().trimEnd()),'missing source: '+file)
 }
 assert.ok(total>=130000 && total<=158000,total)
-assert.ok(files.length>=73 && files.length<=86)
+const modules = files.filter(name => name.endsWith('.js'))
+assert.ok(modules.length>=77 && modules.length<=82)
 assert.ok(Buffer.byteLength(dossier.text)<=163840)
 console.log(files.length,'full sources,',total,'bytes, 0 truncated; DFS first 15 verified')
 const shots = JSON.parse(read('shots.json'))

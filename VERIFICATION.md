@@ -1,49 +1,51 @@
-# Glasswater Almanac · v1.0
+# Glasswater Almanac · v2.0
 
-Local release checks, 2026-12-14 CST. No submission or push.
+Release checks on 2026-12-14 CST, Node 24.22.0, desktop Chromium.
 
-- Node 24.22.0: `node --test tests/engine.test.mjs` — 14/14 passed,
-  including a cast-to-sale trophy run in each of the eight waters.
-- Headless Chromium, 1280×800: `node tests/browser.mjs` — live cast, strike,
-  dock-guided fight, first receipt and reload passed. Zero console or page
-  errors, external or failed requests, native form controls or text collisions.
-  The only sea-canvas text in the cover is on the 36px depth pile.
-- Two captures per view matched byte for byte. JPEG bytes in filename order:
-  224146, 220720, 223418, 220537. No screenshot post-processing.
-- Two independent `MAKEFUN_OUTPUT_DIR` builds matched. Dossier SHA-256:
-  `7e8eb0fd49144e18d27c21b7fb3ed853d967fe03a0e63941e05a7bc2a4be7416`.
-  `node tests/release.mjs <first> <second>` checked 77 full sources
-  (138077 bytes), no truncation, and the first 15 imports in DFS order.
-  The kit and repository vendor file match byte for byte:
+## Gameplay
+
+`node --test tests/engine.test.mjs` passed **20/20**. Tests cover the three
+retrieve paths and bite rates, early and missed strikes, the perfect hookset,
+migration of earlier saves, tackle, tides, receipts and a complete trophy
+catch in each of eight waters.
+
+`node tests/browser.mjs` ran at 1280×800. It tested quick travel, keyboard
+and mouse cadence selection, a live cast, nibble, Space hookset, a fight
+guided by the dock's prompts, a counted catch and a reload. No console or
+page errors, external or failed requests, or native form widgets.
+
+## Real captures
+
+Each JPEG matched a second capture after navigation. Canvas text bounds
+did not overlap. Both fishing scenes passed the water-panel and DOM checks.
+The strike burst stays above the waterline; depth marks stay on the piling.
+
+| Scene | JPEG bytes |
+| --- | ---: |
+| Golden Dusk · hooked marlin | 226823 |
+| High Sun · live coral strike | 219960 |
+| Harbor shop · travel cards | 220525 |
+| Lantern Night · weigh-in | 228179 |
+
+The kit produced the 768×642 judge sheet. A separate 1536×1284 contact
+sheet uses the four original captures. Neither sheet is in the entry.
+
+## Packaging
+
+Two runs of `node main.ts` with distinct output folders followed by
+`node tests/release.mjs out ../tools/build-v2_0-repeat` confirmed:
+
+- 81 JavaScript modules and one HTML file, 151450 bytes total. All 82
+  sources are present in full. The first 15 static imports retain their
+  DFS order; the 1248-byte outline fits the entry files and first nine.
+- Identical dossier SHA-256:
+  `9441d3e93169d973ef7ded53daf5cde84d5c43c974fff03468a6a63c604aa61a`.
+- Vendor file matches the kit byte for byte:
   `dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129`.
-- Official offline `makefun.mjs check --worktree --transcripts ../transcripts_v1_0.tar.gz`:
-  **17 passed, 0 failed**, 6 skipped, 5 checked at submission.
-  Two explicitly named sessions, 99.8% authored. This is not a server grade.
+- Official offline precommit check: **17 passed, 0 failed**, 6 skipped,
+  5 checked at submission; 99.8% authored from two named sessions.
 
-## Kit view
-
-The 768×642 sheet leaves a 1248-byte outline budget, not a fixed heading
-count. The kit's `viewText` output matched the text in `dossierJudgeView`:
-
-```text
-[An outline of the entry's source: each file's heading and its declarations, bodies and comments left out. The image: its 4 screenshots on one sheet, the cover on top, the rest below in order.]
-## Game
-
-Source files: 77 (138077 bytes)
-Totals: 93 files and directories (138077 bytes)
-
-## Sources
-
-### game/index.html (50 lines, 1570 bytes)
-### game/src/main.js (52 lines, 2020 bytes)
-### game/src/rules/spots-tides-and-times-matter.js (56 lines, 2151 bytes)
-### game/src/rules/gear-changes-cast-depth-and-drag.js (60 lines, 2054 bytes)
-### game/src/rules/read-fish-runs-and-leaps-not-mashing.js (64 lines, 2191 bytes)
-### game/src/feel/bite-ripple-reads-in-the-frame.js (59 lines, 2009 bytes)
-### game/src/feel/curved-line-tension-and-rod-bend.js (67 lines, 2042 bytes)
-### game/src/feel/catch-lands-with-visible-weight.js (60 lines, 2039 bytes)
-### game/src/depth/catalogue-of-56-fish-species.js (75 lines, 2160 bytes)
-### game/src/depth/eight-waters-and-four-day-phases.js (67 lines, 2314 bytes)
-### game/src/depth/twenty-four-rods-reels-lines-lures.js (70 lines, 2212 bytes)
-[Cut at 1248 bytes: 66 file headings, 257 declaration lines and 138077 bytes of source left out.]
-```
+For the committed check, build to `out` before running
+`makefun.mjs check --transcripts ../transcripts_v2_0.tar.gz` with
+`MAKEFUN_OFFLINE=1`. The CLI skips the dossier size check without the
+local build. A local check is not a server submission or grade.

@@ -32,7 +32,9 @@ export function cloudbanks(p, phase, t) {
     }
     p.layer(distant ? 0.42 : 0.78,() => {
       p.local(x,y,0,scale,scale,() => {
-        const cloud = p.wash(-26,6,base,color,edge)
+        const cloud = phase.id===1 ?
+          p.wash(-25,9,'#ffffff','#fbfdf4','#b8e9f8') :
+          p.wash(-26,6,base,color,edge)
         p.path('M-122 3 Q-75 0 -47 -8 Q-19 -31 3 -21 Q14 -36 52 -10 Q107 -6 148 2 Q44 12 -122 3',cloud)
         p.path('M-83 9 Q-37 14 79 8 L51 12 L-18 14Z',edge)
         p.line(-122,11,-94,10,edge,1.4)

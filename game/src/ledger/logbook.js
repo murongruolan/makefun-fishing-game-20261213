@@ -1,37 +1,37 @@
-import { gold, cream, mint, steel } from '../ui/letterpress.js'
+import { ink, sepia, teal, gilt, rust, card } from '../ui/parchment.js'
 import { gold as money } from './counted-catches-and-day-worth-log.js'
 import { species } from '../depth/catalogue-of-56-fish-species.js'
 import { phases } from '../depth/eight-waters-and-four-day-phases.js'
-import { panel } from '../ui/journal-frame.js'
 
 export function logbook(p,s) {
   const { log } = s.book
-  panel(p,371,236,474,524)
-  p.label('FISHMONGER RECEIPTS',389,262,17,gold)
-  p.label('ORDER',721,262,13,steel,'right')
-  if (!s.book.history.length) p.label('TOTAL',824,262,13,steel,'right')
+  card(p,371,236,474,524)
+  p.label('FISHMONGER RECEIPTS',389,262,18,rust)
+  p.label('ORDER',721,262,13,sepia,'right')
+  if (!s.book.history.length) p.label('TOTAL',824,262,13,sepia,'right')
   const rows = log.slice(s.offset,s.offset+12)
   rows.forEach((ticket,i) => {
     const fish = species[ticket.fish]
     const name = fish.name.replace(' Striped','')
     const y = 302+i*34
     const phase = phases[ticket.phase]
-    const color = fish.rank === 3 ? gold : cream
-    if (!(i%2)) p.box(383,y-16,448,32,'#153140',4)
-    p.oval(396,y,5,5,phase.sky[1])
+    const color = fish.rank === 3 ? rust : ink
+    if (!(i%2)) p.box(383,y-16,448,32,'#fff8de',4)
+    if (fish.rank===3) p.box(383,y-16,448,32,'#ffce72',4)
+    p.oval(396,y,5,5,phase.sky[1],sepia)
     p.label(name,411,y,16,color,'left',168)
-    p.label(ticket.kg.toFixed(1)+' kg',646,y,14,steel,'right',65)
+    p.label(ticket.kg.toFixed(1)+' kg',646,y,14,sepia,'right',65)
     const extra = ticket.bonus ? '+'+money(ticket.bonus) : '—'
-    p.label(extra,722,y,14,ticket.bonus ? mint : steel,'right')
+    p.label(extra,722,y,14,ticket.bonus ? teal : sepia,'right')
     p.label(money(ticket.paid),821,y,17,color,'right',81)
   })
   if (log.length === 0) {
     p.label('No catches yet. Cast at a feeding depth.',
-      608,439,18,cream,'center')
+      608,439,18,ink,'center')
   }
   const bonus = log.reduce((sum,t) => sum+t.bonus,0)
-  p.line(387,703,830,703,'#44626a')
-  p.label('Includes '+money(bonus)+' in order bonuses',389,730,15,mint)
+  p.line(387,703,830,703,gilt)
+  p.label('Includes '+money(bonus)+' in order bonuses',389,730,15,teal)
   if (log.length > 12) {
     p.button(p,'prev','‹',734,714,42,31)
     p.button(p,'more','›',786,714,42,31)
@@ -44,15 +44,15 @@ export function scrollLog(s,delta) {
 }
 
 export function archive(p,s,summary) {
-  panel(p,371,236,474,524)
-  p.label('RECENT VOYAGES',389,262,17,gold)
-  p.label(summary,389,728,14,steel,'left',431)
+  card(p,371,236,474,524)
+  p.label('RECENT VOYAGES',389,262,17,rust)
+  p.label(summary,389,728,14,sepia,'left',431)
   for (const [i,page] of s.book.history.slice(0,12).entries()) {
     const y = 303+i*34
-    p.label('Day '+page.day,394,y,16,cream)
-    p.label(page.count+' caught',499,y,14,steel)
+    p.label('Day '+page.day,394,y,16,ink)
+    p.label(page.count+' caught',499,y,14,sepia)
     const mass = page.best ? page.best.kg.toFixed(1)+' kg' : '—'
-    p.label(mass,686,y,15,gold,'right')
-    p.label(money(page.total),819,y,16,mint,'right')
+    p.label(mass,686,y,15,rust,'right')
+    p.label(money(page.total),819,y,16,teal,'right')
   }
 }

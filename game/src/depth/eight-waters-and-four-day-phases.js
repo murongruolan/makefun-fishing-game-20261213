@@ -23,7 +23,7 @@ export const phases = [
   {
     name:'High Sun', short:'Noon', time:'12:10',
     tide:'Low tide', rise:0, flow:0.85,
-    sky:['#1887c7','#58cfe2','#fff5c3'],
+    sky:['#0579cd','#50cff6','#fffae3'],
     sun:'#ffffed', hue:'#9ae3dd', light:1
   },
   {
@@ -48,7 +48,7 @@ export const strata = [
 ]
 
 export function conditions(day, water, phase) {
-  const cycle = day * 3 + water.id + phase.id
+  const cycle = day * 3 + water.id + phase.id + 4
   return ['Clear','Sea mist','Breeze','Fair','Haze'][cycle % 5]
 }
 

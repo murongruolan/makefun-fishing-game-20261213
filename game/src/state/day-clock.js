@@ -37,7 +37,7 @@ export function openPage(s,name) {
 }
 
 export function travel(s) {
-  if (s.page !== 'atlas' || s.book.complete) return
+  if (!['shop','atlas'].includes(s.page) || s.book.complete) return
   const from = s.water.name
   s.book.water = s.focus
   refresh(s)

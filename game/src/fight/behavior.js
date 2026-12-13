@@ -1,5 +1,5 @@
 // Each pair of attacks opens a retrieve window. The first tell reflects
-// anatomy; later runs can switch sides depending on pressure at the hook.
+// anatomy. Every family has a different sequence before the next glide.
 const rhythms = [
   ['leap','left','shake','right'],
   ['dive','leap','right','shake'],
@@ -30,13 +30,15 @@ export function nextMove(f) {
 }
 
 export function hook(fish, kg, range, depth) {
+  const capacity = 28 + fish.rank*12 + Math.min(32,kg)
   const f = {
     fish,
     kg,
     range,
     depth,
     initial: range,
-    stamina: 28 + fish.rank*12 + Math.min(32,kg),
+    stamina: capacity,
+    capacity,
     tension: 52,
     age: 0,
     step: 0,
@@ -53,8 +55,7 @@ export function warning(f) {
 
 export function effort(f) {
   // Keep a weak tail beat visible until the last retrieve.
-  const base = 28 + f.fish.rank*12 + Math.min(32,f.kg)
-  const remaining = Math.min(1,f.stamina/base)
+  const remaining = Math.min(1,f.stamina/f.capacity)
   if (remaining <= 0) return 0
   return Math.max(0.23,Math.sqrt(remaining))
 }

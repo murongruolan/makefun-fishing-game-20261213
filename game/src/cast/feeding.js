@@ -1,6 +1,8 @@
 import { sinkStep, targetDepth } from '../rules/gear-changes-cast-depth-and-drag.js'
 import { chooseBite, biteOdds } from '../rules/spots-tides-and-times-matter.js'
-import { clearLine, report } from '../state/voyage.js'
+import { report } from '../state/voyage.js'
+import { motion } from './retrieve-cadence.js'
+import { takeBait } from './strike-window.js'
 import { aim } from './trajectory.js'
 
 export function forecast(s, cast = aim(s)) {
@@ -19,35 +21,30 @@ export function soak(s,dt) {
   const { cast, rig, water, phase } = s
   sinkStep(rig,cast,dt,water.bottom)
   cast.age += dt
+  motion(cast)
   // A jig must reach the selected layer before nearby fish can commit.
   // Twitching after arrival still provokes predators on the upstroke.
   const goal = targetDepth(rig,water.bottom,cast.trim)
   if (cast.depth < goal-1 && !cast.twitch) {
+    // No accumulated interest outside the selected presentation band.
+    cast.interest = 0
     cast.wait = 0
     return
   }
   const { interval, target } = forecast(s,cast)
-  cast.wait += dt * (cast.twitch > 0 ? 1.85 : 1)
-  if (cast.wait < interval) return
   if (!target) {
     if (cast.age > 6) {
       report(s,'Quiet band · adjust depth or Esc to retrieve')
     }
     return
   }
-  cast.fish = chooseBite(s.rows,rig,cast,phase,s.random())
-  if (!cast.fish) return
-  s.mode = 'bite'
-  cast.bite = 1.95 - 0.12 * cast.fish.rank + rig.sight*0.16
-  s.notice = 0
-  s.sound.cue('bite')
-  s.sound.cue('splash')
-}
+  // Integrate interest instead of comparing elapsed time to a moving
+  // threshold. A last-second cadence switch can't instantly buy a bite.
+  const speed = cast.twitch > 0 ? 1.85 : 1
+  cast.interest += speed*dt/interval
+  cast.wait = cast.interest*interval
+  if (cast.interest < 1) return
 
-export function nibble(s,dt) {
-  s.cast.bite -= dt
-  if (s.cast.bite <= 0) {
-    clearLine(s)
-    report(s,'Missed strike · click when the float plunges')
-  }
+  const fish = chooseBite(s.rows,rig,cast,phase,s.random())
+  if (fish) takeBait(s,fish)
 }

@@ -25,6 +25,7 @@ export function newBook() {
     owned: gear.filter(item => !item.cost).map(item => item.id),
     quick: [12,13,14,15],
     slot: 1,
+    cadence: 0,
     sound: true,
     drag: 0.5
   }
@@ -52,6 +53,7 @@ export function resume(storage) {
         book.quick.length === 4 && Array.isArray(book.log) &&
         book.equipped.length === 4 &&
         book.equipped.every((id,i) => gear[id]?.kind === i)) {
+      if (![0,1,2].includes(book.cadence)) book.cadence = 0
       return book
     }
   } catch {

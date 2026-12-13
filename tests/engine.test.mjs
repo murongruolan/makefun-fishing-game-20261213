@@ -16,11 +16,115 @@ import { hook } from '../game/src/fight/behavior.js'
 import { update } from '../game/src/state/simulation.js'
 import { press, release } from '../game/src/cast/hand-controls.js'
 import { castOff } from '../game/src/cast/trajectory.js'
+import { motion, selectRetrieve } from '../game/src/cast/retrieve-cadence.js'
+import { takeBait, perfectHookset, nibbleTime } from '../game/src/cast/strike-window.js'
+import { lurePoint } from '../game/src/cast/trajectory.js'
+import { forecast } from '../game/src/cast/feeding.js'
 
 const silent = { cue(){}, spool(){} }
 const dt = 1/60
 const voyageFor = book => voyage(book,420,silent,true)
 const pro = rigStats(gear,[5,11,18,23])
+
+test('each feeding layer responds fastest to a different retrieve',() => {
+  for (const [index,id] of [0,32,55].entries()) {
+    const fish = species[id]
+    const water = waters[fish.home]
+    const phase = phases[fish.peak]
+    const row = population(species,water,phase).find(r => r.species===fish)
+    const s = {rows:[row],rig:pro,phase}
+    const trials = [0,1,2].map(cadence => {
+      const cast = {range:38,depth:row.depth,cadence}
+      return forecast(s,cast)
+    })
+    assert.equal(trials[index].total,Math.max(...trials.map(t=>t.total)))
+    assert.equal(trials[index].interval,Math.min(...trials.map(t=>t.interval)))
+    assert.equal(new Set(trials.map(t=>t.interval)).size,3)
+  }
+})
+
+test('changing cadence mid-cast changes the drawn path and sampled depth',() => {
+  const s = voyageFor(newBook())
+  castOff(s,1)
+  s.mode = 'soak'
+  Object.assign(s.cast,{flight:1,age:0.16,depth:10})
+  const paths = [0,1,2].map(index => {
+    selectRetrieve(s,index)
+    motion(s.cast)
+    const [x,y] = lurePoint(s)
+    return {x,y,depth:s.cast.offer}
+  })
+  assert.ok(paths[1].x>paths[0].x+20)
+  assert.ok(paths[2].depth<paths[1].depth)
+  assert.ok(paths[2].y<paths[1].y)
+  assert.equal(s.book.cadence,2)
+  takeBait(s,species[0])
+  assert.equal(selectRetrieve(s,0),false)
+  assert.equal(s.book.cadence,2)
+})
+
+test('existing journals resume with steady retrieve without losing their catches',() => {
+  const old = newBook()
+  landCatch(old,species[0],1.1)
+  delete old.cadence
+  const migrated = resume({ getItem:()=>JSON.stringify(old) })
+  assert.equal(migrated.cadence,0)
+  assert.deepEqual(migrated.log,old.log)
+  const s = voyageFor(migrated)
+  selectRetrieve(s,2)
+  assert.equal(resume({getItem:()=>JSON.stringify(s.book)}).cadence,2)
+})
+
+function readyToStrike() {
+  const s = voyageFor(newBook())
+  castOff(s,1)
+  takeBait(s,species[3])
+  assert.equal(s.mode,'nibble')
+  return s
+}
+
+test('a half dip is not a strike and late takes escape',() => {
+  const early = readyToStrike()
+  update(early,nibbleTime-0.01)
+  press(early)
+  assert.equal(early.mode,'idle')
+  assert.match(early.message,/Early/)
+  const late = readyToStrike()
+  update(late,nibbleTime)
+  assert.equal(late.mode,'bite')
+  update(late,late.cast.bite+0.01)
+  assert.equal(late.mode,'idle')
+  assert.equal(late.fight,null)
+  assert.equal(late.book.log.length,0)
+})
+
+test('the perfect window reduces stamina but never awards a free catch',() => {
+  const perfect = readyToStrike()
+  const ordinary = readyToStrike()
+  for (const [s,t] of [[perfect,0.28],[ordinary,0.7]]) {
+    update(s,nibbleTime)
+    assert.equal(perfectHookset(s),false)
+    update(s,t)
+    assert.equal(perfectHookset(s),s===perfect)
+    press(s)
+    assert.equal(s.mode,'fight')
+    assert.equal(s.book.log.length,0)
+  }
+  assert.equal(perfect.fight.stamina,ordinary.fight.stamina*0.82)
+})
+
+test('the coral plate is a reproducible live bite, not a painted substitute',() => {
+  const s = fieldPlate('bite',silent)
+  assert.equal(s.water.id,4)
+  assert.equal(s.phase.id,1)
+  assert.equal(s.book.log.length,5)
+  assert.equal(dayWorth(s.book),640)
+  assert.equal(s.cast.fish.id,32)
+  assert.equal(s.rig.lure.name,'Crankbait')
+  assert.ok(perfectHookset(s))
+  press(s)
+  assert.equal(s.fight.fish.id,32)
+})
 
 test('an original catalogue with seven local species and one apex per water',() => {
   assert.equal(species.length,56)

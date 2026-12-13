@@ -36,7 +36,30 @@ try {
   })
   await page.addInitScript(() => {
     window.ink = []
+    window.panels = []
     const proto = CanvasRenderingContext2D.prototype
+    const boxes = new WeakMap()
+    const rect = Path2D.prototype.roundRect
+    Path2D.prototype.roundRect = function(x,y,w,h,r) {
+      boxes.set(this,{x,y,w,h,r})
+      return rect.apply(this,arguments)
+    }
+    const fill = proto.fill
+    proto.fill = function(path) {
+      const b = boxes.get(path)
+      if (b && this.canvas.id==='sea') {
+        const tr = this.getTransform()
+        const a = tr.transformPoint({x:b.x,y:b.y})
+        const z = tr.transformPoint({x:b.x+b.w,y:b.y+b.h})
+        // The rock underpainting repeats on a 62px pitch in seabed.js.
+        const rock = !b.r && b.w===128 && b.h===112 && b.y>510 && (b.x+86)%62===0
+        const wash = !b.r && b.x===0 && b.w===1280
+        if (a.y>=207 && a.x>=36 && z.x-a.x>40 && z.y-a.y>15 && !rock && !wash) {
+          window.panels.push(b)
+        }
+      }
+      return fill.apply(this,arguments)
+    }
     const native = proto.fillText
     proto.fillText = function(text,x,y,w) {
       const m = this.measureText(text)
@@ -65,7 +88,7 @@ try {
     assert.equal(await page.locator('select,input,textarea').count(),0)
     const labels = await page.evaluate(() => window.ink)
     assert.ok(labels.length>20)
-    if (shot.name.startsWith('1-')) {
+    if (/^[12]-/.test(shot.name)) {
       const hud = await page.evaluate(() => {
         const world = document.getElementById('sea').getBoundingClientRect()
         const canvas = document.getElementById('sea')
@@ -77,8 +100,12 @@ try {
           }).map(el => el.id)
       })
       assert.deepEqual(hud,[])
+      assert.deepEqual(await page.evaluate(() => window.panels),[])
       for (const mark of labels) {
+        const burst = shot.name.startsWith('2-') && mark.canvas==='sea' &&
+          mark.bottom<66+207 && ['! STRIKE!','[SPACE]'].includes(mark.text)
         assert.ok(mark.bottom<=66 || mark.y>=734 ||
+          burst ||
           (mark.canvas==='sea' && mark.right<=36 && /^(m|\d+)$/.test(mark.text)),
           'Open water HUD: '+JSON.stringify(mark))
       }
@@ -95,10 +122,10 @@ try {
     assert.deepEqual(collisions,[],shot.name+' '+JSON.stringify(collisions))
     const text = labels.map(mark => mark.text).join(' ')
     const evidence = [
-      ['SUNKEN KELP COVE','1,420g','18.4 kg','LIFT ROD','74%'],
-      ['8 WATERS','DAWN','NOON','DUSK','NIGHT','Thermocline Current'],
-      ['24 GEAR ITEMS','1.5×','2,680g','1,420g','52m'],
-      ['DAY 3 COMPLETE','36 / 56','2,185g','18.4 kg','340g']
+      ['SUNKEN KELP COVE','1,420g','18.4 kg','LIFT ROD','TENSION 74%','STAMINA 83%','TWITCH'],
+      ['GILDED CORAL ATOLL','HIGH SUN','NOON','CLEAR','640g','BITE! PRESS [SPACE]','! STRIKE!','CRANKBAIT'],
+      ['24 GEAR ITEMS','1.5×','2,680g','1,420g','52m','8 WATERS','4 TIDES'],
+      ['DAY 3 COMPLETE','36 / 56','2,185g','18.4 kg','340g','ABYSSAL SEAMOUNT']
     ]
     for (const term of evidence[Number(shot.name[0])-1]) {
       assert.ok(text.includes(term),term)
@@ -113,7 +140,7 @@ try {
       first = await page.screenshot({type:'jpeg',quality})
       if (first.length<=230000) break
       quality -= 2
-    } while (quality>=76)
+    } while (quality>=70)
     assert.ok(first.length<=230000)
     await audit(shot)
     const second = await page.screenshot({
@@ -129,10 +156,27 @@ try {
     await page.keyboard.press(key)
     await page.waitForTimeout(80)
   }
+  for (const [x,name] of [[690,'GILDED CORAL ATOLL'],[211,'MIRRORBROOK FORD']]) {
+    await page.evaluate(() => { ink.length=0 })
+    await page.keyboard.press('b')
+    await page.waitForFunction(() => ink.some(i=>i.text==='Quick travel'))
+    await page.mouse.click(x,727)
+    await page.waitForFunction(w => ink.some(i=>i.canvas==='dock' && i.text===w),name)
+  }
+  assert.equal(await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('glasswater:journal:1')).phase),0)
+  await page.locator('#rail').click({position:{x:817,y:21}})
+  await page.waitForFunction(() => ink.some(i=>i.text==='TWITCH'))
+  for (const [key,style] of [['x','TWITCH'],['c','JIG'],['z','STEADY']]) {
+    await page.evaluate(() => { ink.length=0 })
+    await page.keyboard.press(key)
+    await page.waitForFunction(name => ink.some(i => i.text===name),style)
+  }
   await page.mouse.click(620,334)
-  await page.waitForFunction(() => ink.some(i => i.text.includes('STRIKE NOW')))
-  await page.keyboard.press('r')
-  await page.waitForFunction(() => ink.some(i => i.text.includes('HOOKED:')))
+  await page.waitForFunction(() => ink.some(i => i.text.includes('NIBBLE')))
+  await page.waitForFunction(() => ink.some(i => i.text==='PERFECT HOOKSET WINDOW'))
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => ink.some(i => i.text==='PERFECT HOOKSET!'))
   // Use only what a player can see on the dock to choose the next key.
   await page.evaluate(() => {
     const keyMap = {
@@ -154,7 +198,8 @@ try {
         if (next) window.dispatchEvent(new KeyboardEvent('keydown',{key:next}))
         held = next
       }
-      if (!localStorage.getItem('glasswater:journal:1')) requestAnimationFrame(respond)
+      const saved = JSON.parse(localStorage.getItem('glasswater:journal:1'))
+      if (!saved?.log.length) requestAnimationFrame(respond)
     }
     respond()
   })

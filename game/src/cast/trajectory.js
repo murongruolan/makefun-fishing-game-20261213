@@ -21,10 +21,13 @@ export function castOff(s,power) {
   s.cast = {
     range,
     x: rangeX(range),
+    cadence: s.book.cadence ?? 0,
+    dx: 0,
     flight: 0,
     trim: s.trim,
     depth: 0,
     wait: 0,
+    interest: 0,
     twitch: 0,
     bite: 0,
     age: 0,
@@ -47,8 +50,8 @@ export function lurePoint(s) {
   const {flight,x,depth,twitch} = s.cast
   const u = flight
   const wind = Math.sin(s.time*2)*s.water.wind*4
-  const y = depthY(depth,s.water)
-  if (u === 1) return [x+wind+twitch*19,y+6]
+  const y = depthY(s.cast.offer ?? depth,s.water)
+  if (u === 1) return [x+wind+twitch*19+s.cast.dx,y+6]
   const reach = s.cast.range / s.rig.reach
   return flightPath(reach,wind,u,y,s.cast.range)
 }
@@ -57,5 +60,5 @@ export function aim(s) {
   const { rig, water, trim } = s
   const depth = targetDepth(rig, water.bottom, trim)
   const reach = castRange(rig,1)
-  return { depth, range: reach, twitch: 0 }
+  return { depth, range: reach, twitch: 0, cadence:s.book.cadence }
 }

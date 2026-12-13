@@ -13,8 +13,8 @@ export function preBite(p,x,t,wait,interval) {
   })
 }
 
-export function floatDip(p,x,t,bite) {
-  const y = 202 + (bite ? 12 : 0) + Math.sin(t*7)*3
+export function floatDip(p,x,t,bite,nibble) {
+  const y = 202 + (bite ? 20 : nibble ? 9 : 0) + Math.sin(t*7)*3
   p.local(x,y,bite ? 0.45 : -0.14,1,1,() => {
     if (bite) {
       p.glow(0,-16,40,'#ff873a')
@@ -38,10 +38,11 @@ export function plunge(p,x,t,force) {
   const foam = '#ecffed'
   const sea = '#4cded7'
   p.local(x,207,0,force,force,() => {
-    for (let i = 0; i < 4; i++) {
-      const q = (t*1.3+i/4)%1
+    for (let i = 0; i < 5; i++) {
+      const q = (t*1.3+i/5)%1
       p.layer(1-q*0.85,() => {
-        p.oval(0,2,27+q*104,4+q*11,null,foam,3.6-q*2)
+        p.oval(0,3,27+q*115,4+q*13,null,'#138fa4',5-q*2)
+        p.oval(0,1,27+q*115,4+q*13,null,foam,4.2-q*2)
       })
     }
     const crown = 'M-64 0 Q-37 -1 -48 -24 Q-17 -2 -31 -43 Q-8 -31 0 -3 Q22 -17 21 -42 Q27 -18 22 -14 Q42 -29 42 -36 Q43 -13 32 -6 Q54 -9 62 0 Q-6 11 -64 0'

@@ -35,13 +35,17 @@ export function biteOdds(row, rig, cast, phase) {
   const { family, rank } = row.species
   const offshore = [4, 9, 13, 17][rank]
   if (cast.range < offshore) return 0
-  const gap = Math.max(0, row.low - cast.depth, cast.depth - row.high)
+  const depth = cast.offer ?? cast.depth
+  const gap = Math.max(0, row.low - depth, depth - row.high)
   if (gap > 4) return 0
   const match = rig.lure.families.includes(family)
   const predator = [1, 4, 6, 7].includes(family)
   const flick = cast.twitch > 0 && predator ? 3 : 1
   const current = phase.flow * (row.peak ? 1.3 : 0.9)
-  return row.weight * current * flick * (match ? 2.4 : 0.65) / (1 + gap)
+  const preference = row.depth<=6 ? [1.9,0.85,0.5] :
+    row.depth<=24 ? [0.8,1.9,1] : [0.6,0.86,2.1]
+  const rhythm = preference[cast.cadence ?? 0]
+  return row.weight * current * flick * rhythm * (match ? 2.4 : 0.65) / (1 + gap)
 }
 
 export function chooseBite(rows, rig, cast, phase, roll) {

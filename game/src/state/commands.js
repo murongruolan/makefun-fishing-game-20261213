@@ -4,6 +4,7 @@ import { selectItem } from '../shop/display-case.js'
 import { scrollLog } from '../ledger/logbook.js'
 import { clearLine } from './voyage.js'
 import { visitOrder } from '../shop/order-board.js'
+import { selectRetrieve } from '../cast/retrieve-cadence.js'
 
 export function activate(s,action,x) {
   if (!action) return
@@ -30,6 +31,10 @@ export function activate(s,action,x) {
       break
     case 'travel':
       return travel(s)
+    case 'sail':
+      if (s.page!=='shop') return
+      s.focus = index
+      return travel(s)
     case 'item':
       return selectItem(s,index)
     case 'buy':
@@ -50,9 +55,12 @@ export function activate(s,action,x) {
     case 'prev':
       return scrollLog(s,key==='more' ? 12 : -12)
     case 'brake':
-      return setBrake(s,(x-835)/144)
+      return setBrake(s,(x-899)/128)
     case 'lure':
       return swapLure(s,index)
+    case 'cadence':
+      if (selectRetrieve(s,index)) stow(s)
+      break
     case 'sound':
       book.sound = !book.sound
       s.sound.enable(book.sound)

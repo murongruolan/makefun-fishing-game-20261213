@@ -4,11 +4,18 @@ import { clearLine, report } from '../state/voyage.js'
 import { hook, duration, nextMove } from './behavior.js'
 import { weigh, landCatch } from '../ledger/counted-catches-and-day-worth-log.js'
 import { stow } from '../gear/rigging.js'
+import { perfectHookset } from '../cast/strike-window.js'
 
 export function strike(s) {
+  if (s.mode !== 'bite') return
   const cast = s.cast
   const kg = weigh(cast.fish,s.random())
-  s.fight = hook(cast.fish,kg,cast.range,cast.depth)
+  s.fight = hook(cast.fish,kg,cast.range,cast.offer ?? cast.depth)
+  s.fight.perfect = perfectHookset(s)
+  if (s.fight.perfect) {
+    s.fight.stamina *= 0.82
+    s.sound.cue('bite')
+  }
   s.mode = 'fight'
   s.sound.cue('splash')
 }

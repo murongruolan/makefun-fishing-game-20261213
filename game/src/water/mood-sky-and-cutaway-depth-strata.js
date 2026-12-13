@@ -54,6 +54,10 @@ export function cutaway(p, water, phase) {
   const abyss = water.deep
   p.box(0,203,1280,466,p.wash(205,668,
     '#98f9ce',[0.13,water.sea],[0.58,abyss], '#041429'))
+  if (water.id===4 && phase.id===1) {
+    p.box(0,203,1280,466,p.wash(205,668,
+      '#c1ffe0','#26e1d2','#1288ba','#143779'))
+  }
   p.box(0,203,1280,466,p.halo(sun,188,560,
     '#fff693bf','#3cd8c566','#08366300'))
   p.box(0,203,1280,466,p.sweep(0,0,1280,0,

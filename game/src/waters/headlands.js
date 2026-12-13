@@ -27,11 +27,15 @@ export function headlands(p, water, phase) {
         (87 + lobe + ridge + 13*noise(i+j))
 
       line.lineTo(x,y)
-      if (water.id === 4 && !distant && i%7 === 2 && height>0.18) {
-        p.local(x,y+3,0.13,1,1,() => {
-          p.path('M0 0 Q-6 -17 2 -31',null,color,3)
-          p.path('M2 -31 Q-8 -44 -22 -24 Q-10 -33 2 -31 Q5 -48 17 -47 L6 -32 Q22 -38 24 -22Z',
-            color)
+      if (water.id === 4 && !distant && i%9 === 2 && height>0.18) {
+        const h = 1.3+noise(i)*1.4
+        p.local(x,y+5,0.22,h,h,() => {
+          p.path('M0 0 Q-6 -17 2 -31',null,color,2.4)
+          for (let k = 0; k<6; k++) {
+            p.local(2,-31,k*0.53-1.41,1,1,() => {
+              p.path('M0 0 Q5 -18 19 -14 Q7 -12 0 0',color)
+            })
+          }
         })
       }
       if (!distant && height > 0.05 && water.id !== 4) {

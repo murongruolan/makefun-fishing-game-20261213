@@ -14,6 +14,7 @@ export function press(s) {
     case 'bite':
       strike(s)
       break
+    case 'nibble':
     case 'soak':
       clearLine(s)
       report(s,'Early strike · wait for the plunge')
@@ -51,7 +52,7 @@ export function slack(s,pressed) {
 export function retrieveHint(s) {
   if (s.cast.twitch > 0) return 'Twitch · drawing predators'
   if (s.rig.max <= 2) return 'Surface drift · watch for a rise'
-  if (s.cast.depth > 24) return 'Deep drop · twitch [Space]'
+  if (s.cast.depth > 24) return 'Deep drop · jig [C]'
   return 'Watch for a ring · strike on the plunge'
 }
 

@@ -54,10 +54,11 @@ export function buyItem(s) {
 }
 
 export function trimLure(s, amount) {
-  if (s.fight || s.landing || s.mode==='bite') return
+  if (s.fight || s.landing || s.mode==='bite' || s.mode==='nibble') return
   s.trim = Math.min(1,Math.max(0,s.trim + amount))
   if (s.cast) {
     s.cast.trim = s.trim
     s.cast.wait = 0
+    s.cast.interest = 0
   }
 }

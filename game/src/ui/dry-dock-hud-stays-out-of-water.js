@@ -8,9 +8,10 @@ export function dryDock(p,s,widgets) {
   timber(p)
   compass(p,30,33,50)
   p.label(water.name.toUpperCase(),59,16,16,cream,'left',196)
-  p.label('DAY '+book.day+'  ·  '+phase.name.toUpperCase(),
+  const watch = phase.id===1 ? 'HIGH SUN  ·  NOON' : phase.name.toUpperCase()
+  p.label('DAY '+book.day+'  ·  '+watch,
     59,35,13,amber,'left',196)
-  p.label(weather+'  /  '+phase.tide.toUpperCase(),
+  p.label(weather.toUpperCase()+'  /  '+phase.tide.toUpperCase(),
     59,51,12,'#b3dadd','left',196)
   seam(p,264)
   const counters = [
@@ -23,26 +24,14 @@ export function dryDock(p,s,widgets) {
     p.label(value,x,43,26,color,'center',width)
   }
   seam(p,571)
-  tactics(p,s,786,394)
-  if (s.mode === 'fight') {
-    const load = Math.min(1,s.fight.tension/100)
-    const tint = load > 0.78 ? '#ff6246' : load >= 0.45 ? amber : foam
-    const base = 588
-    const span = 393
-    p.line(base,62,base+span,62,'#0b1a2a',2)
-    p.line(base,62,base+span*load,62,tint,2)
-    for (const limit of [0.45,0.78]) {
-      const x = base+span*limit
-      p.line(x,60,x,64,cream,1.6)
-    }
-  }
-  seam(p,999)
+  tactics(p,s,833,503)
+  seam(p,1094)
   const nav = [
-    ['atlas','Waters [M]',1009,6,85],
-    ['shop','Tackle shop [B]',1099,6,99],
-    ['sound',book.sound ? 'Sound on' : 'Muted',1203,6,70],
-    ['log','Day log [L]',1009,35,103],
-    ['next',phase.id === 3 ? 'End day [N]' : 'Next phase [N]',1117,35,156]
+    ['atlas','Waters [M]',1103,6,84],
+    ['shop','Shop [B]',1191,6,81],
+    ['log','Log [L]',1103,35,51],
+    ['next',phase.id === 3 ? 'End [N]' : 'Next [N]',1158,35,62],
+    ['sound',book.sound ? '♪ [S]' : 'Off [S]',1224,35,48]
   ]
   for (const [id,title,x,y,width] of nav) {
     const hover = p.hover === id
@@ -53,5 +42,26 @@ export function dryDock(p,s,widgets) {
     p.label(title,x+width/2,y+13,13,active ? cream : '#cad5ca',
       'center',width-7)
     p.hit(id,x,y,width,24)
+  }
+}
+
+export function fightMeters(p,f) {
+  const tension = Math.round(f.tension)
+  const stamina = Math.round(100*f.stamina/f.capacity)
+  const meter = (x,name,n,color,fill=color) => {
+    p.label(name+' '+n+'%',x,54,14,color,'left',113)
+    p.box(x+116,49,119,10,'#071420',4,'#63838a')
+    if (n>0) p.box(x+116,49,119*n/100,10,fill,4)
+  }
+  const safe = '#64efbd'
+  const color = tension>78 ? '#ff6452' : tension>=45 ? '#ffca46' : safe
+  const bands = p.sweep(704,49,823,49,
+    safe,[0.45,safe],[0.45,'#ffca46'],[0.78,'#ffca46'],[0.78,'#ff5445'],'#ff5445')
+  meter(588,'TENSION',tension,color,bands)
+  meter(844,'STAMINA',stamina,safe)
+  if (tension<=78) p.box(797,49,26,10,'#b33d4977',3)
+  for (const mark of [0.45,0.78]) {
+    const x = 704+119*mark
+    p.line(x,47,x,61,'#fff8dc',1.6)
   }
 }

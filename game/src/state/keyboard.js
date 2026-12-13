@@ -4,6 +4,7 @@ import { trimLure, setBrake } from '../gear/rigging.js'
 import { previewWater, previewTime } from '../ui/atlas.js'
 import { browse } from '../shop/display-case.js'
 import { scrollLog } from '../ledger/logbook.js'
+import { retrieves } from '../cast/retrieve-cadence.js'
 
 const shortcuts = {
   m:'atlas', b:'shop', l:'log', n:'next', s:'sound', escape:'close'
@@ -38,8 +39,13 @@ export function keyboard(s) {
       return activate(s,'lure:'+(Number(key)-1))
     }
     if (s.page) return navigate(s,key)
+    const cadence = retrieves.findIndex(r => r.key===key)
+    if (cadence>=0) return activate(s,'cadence:'+cadence)
     if (key === 'r') press(s)
-    if (key === ' ') slack(s,true)
+    if (key === ' ') {
+      if (s.mode==='fight') slack(s,true)
+      else if (s.cast) press(s)
+    }
     if (key === 'q') setBrake(s,s.book.drag-0.05)
     if (key === 'e') setBrake(s,s.book.drag+0.05)
     if (key === 'arrowup') trimLure(s,-0.1)
