@@ -18,8 +18,8 @@ export function flatfish(p, f) {
   })
   const skin = f.body(
     'M-98 5 Q-63 -55 -8 -49 Q28 -47 69 -8 L71 9 Q-16 67 -98 5',46)
+  p.layer(0.62,() => p.path(skin,dark))
   p.clip(skin,() => {
-    p.layer(0.62,() => p.box(-100,-50,180,95,dark))
     for (let i = 0; i < 33; i++) {
       const x = -57 + (i*37)%113
       const y = -34 + (i*17)%61

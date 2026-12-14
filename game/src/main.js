@@ -38,7 +38,7 @@ function start() {
   const portrait = illustrator(anatomicalPainter)
   const view = canvasStack(portrait,drawDock)
 
-  if (['fight','bite','shop','log'].includes(plate)) {
+  if (['fight','atlas','shop','log'].includes(plate)) {
     view.render(fieldPlate(plate,sound))
     return
   }

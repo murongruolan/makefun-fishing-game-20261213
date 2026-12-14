@@ -88,7 +88,7 @@ try {
     assert.equal(await page.locator('select,input,textarea').count(),0)
     const labels = await page.evaluate(() => window.ink)
     assert.ok(labels.length>20)
-    if (/^[12]-/.test(shot.name)) {
+    if (shot.query==='?plate=fight') {
       const hud = await page.evaluate(() => {
         const world = document.getElementById('sea').getBoundingClientRect()
         const canvas = document.getElementById('sea')
@@ -102,10 +102,7 @@ try {
       assert.deepEqual(hud,[])
       assert.deepEqual(await page.evaluate(() => window.panels),[])
       for (const mark of labels) {
-        const burst = shot.name.startsWith('2-') && mark.canvas==='sea' &&
-          mark.bottom<66+207 && ['! STRIKE!','[SPACE]'].includes(mark.text)
         assert.ok(mark.bottom<=66 || mark.y>=734 ||
-          burst ||
           (mark.canvas==='sea' && mark.right<=36 && /^(m|\d+)$/.test(mark.text)),
           'Open water HUD: '+JSON.stringify(mark))
       }
@@ -123,9 +120,14 @@ try {
     const text = labels.map(mark => mark.text).join(' ')
     const evidence = [
       ['SUNKEN KELP COVE','1,420g','18.4 kg','LIFT ROD','TENSION 74%','STAMINA 83%','TWITCH'],
-      ['GILDED CORAL ATOLL','HIGH SUN','NOON','CLEAR','640g','BITE! PRESS [SPACE]','! STRIKE!','CRANKBAIT'],
-      ['24 GEAR ITEMS','1.5×','2,680g','1,420g','52m','8 WATERS','4 TIDES'],
-      ['DAY 3 COMPLETE','36 / 56','2,185g','18.4 kg','340g','ABYSSAL SEAMOUNT']
+      ['Coastal Waters & Tide Clock','8 WATERS','4 DAY PHASES','DAWN','NOON','DUSK','NIGHT',
+        'Mirrorbrook Ford','Reedmarsh Bayou','Highland Pine Tarn','Sunken Kelp Cove',
+        'Gilded Coral Atoll','Basalt Tideway','Frostglass Fjord','Abyssal Seamount',
+        'FEEDING WINDOWS','Sunlit Shallows','Kelp & Timber Reef','Thermocline Current','Abyssal Shelf'],
+      ['24 GEAR ITEMS','Storm Mast','42m cast','52m cast','3 FISHMONGER ORDERS','1.5×',
+        '2,680g','1,420g','8 WATERS','4 TIDES'],
+      ['Weigh-in Log & Almanac','DAY 3 COMPLETE','36 / 56','SPECIES CATALOGUED',
+        '2,185g','18.4 kg','340g','SOVEREIGN MARLIN','FISHMONGER RECEIPTS']
     ]
     for (const term of evidence[Number(shot.name[0])-1]) {
       assert.ok(text.includes(term),term)
@@ -176,6 +178,12 @@ try {
   await page.waitForFunction(() => ink.some(i => i.text.includes('NIBBLE')))
   await page.waitForFunction(() => ink.some(i => i.text==='PERFECT HOOKSET WINDOW'))
   await page.keyboard.press('Space')
+  const biteAudit = await page.evaluate(() => ({
+    panels:window.panels,
+    openWaterText:ink.filter(mark => mark.canvas==='sea' && mark.right>36),
+    prompt:ink.some(mark => mark.canvas==='dock' && mark.text.includes('BITE! PRESS [SPACE]'))
+  }))
+  assert.deepEqual(biteAudit,{panels:[],openWaterText:[],prompt:true})
   await page.waitForFunction(() => ink.some(i => i.text==='PERFECT HOOKSET!'))
   // Use only what a player can see on the dock to choose the next key.
   await page.evaluate(() => {

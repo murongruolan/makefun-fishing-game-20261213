@@ -17,12 +17,13 @@ export function floatDip(p,x,t,bite,nibble) {
   const y = 202 + (bite ? 20 : nibble ? 9 : 0) + Math.sin(t*7)*3
   p.local(x,y,bite ? 0.45 : -0.14,1,1,() => {
     if (bite) {
-      p.glow(0,-16,40,'#ff873a')
-      for (let j = 0; j < 6; j++) {
-        const a = -1+j*0.4
-        p.local(0,-22,a,1,1,() => {
-          p.line(0,-22,0,-34,'#fffed8',2.6)
-        })
+      p.glow(0,-16,24,'#ffb342b8')
+      // Small beads of air follow the submerged stem.
+      for (let j = 0; j < 5; j++) {
+        const age = (t*1.7+j/5)%1
+        const u = (j%2 ? -1 : 1)*(9+age*8)
+        const v = 15-age*24
+        p.oval(u,v,1+age,1+age,null,'#e1fff5bf',1)
       }
     }
     p.line(0,-28,0,21,'#182639',3)

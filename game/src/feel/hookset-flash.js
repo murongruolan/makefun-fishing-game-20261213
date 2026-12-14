@@ -1,22 +1,25 @@
-// A painted sunburst erupts out of the crown, above the wave line.
-// It opens with the plunge, then contracts once the perfect timing has gone.
+// The first two wakes catch the sun during the clean hookset window.
+// The surface stays text-free; instructions live on the dry dock.
 export function hooksetFlash(p,x,t,perfect) {
-  const k = perfect ? 1+0.025*Math.sin(t*25) : 0.83
-  const cx = Math.min(1111,Math.max(180,x))
-  p.local(cx,83,-0.06,k,k,() => {
-    const rays = new Path2D()
-    for (let i = 0; i < 44; i++) {
-      const a = Math.PI*i/22
-      const len = i%2 ? 0.77 : i%4 ? 0.97 : 1.08
-      rays.lineTo(160*len*Math.cos(a),67*len*Math.sin(a))
-    }
-    rays.closePath()
-    const ink = '#422136'
-    p.path(rays,p.wash(-61,59,'#ffffbd','#ffcd30','#ff7a24'),ink,6)
-    p.path(rays,null,'#fffbd2',2.6)
-    p.path('M-12 42 L0 82 L19 39Z','#ff9823')
-    p.label('! STRIKE!',0,-11,43,ink,'center',234)
-    p.label('[SPACE]',0,25,22,ink,'center')
+  const sun = perfect ? '#ffcb55' : '#fff0b4'
+  for (let i=0;i<4;i++) {
+    const age = (t*0.86+i/4)%1
+    const r = 19+age*154
+    const ry = 4+r*0.114
+    p.layer((1-age)**0.75,() => {
+      const edge = p.sweep(x-r,0,x+r,0,sun,'#fffde7','#c9fff4',sun)
+      p.oval(x,209,r,ry,null,'#1265748c',4)
+      p.oval(x,207,r,ry,null,edge,2.8-age)
+      p.oval(x,206,r+5,ry+2,null,'#fff8c589',0.8)
+    })
+  }
+  const k = perfect ? 1.12 : 0.86
+  p.local(x,185+2*Math.sin(t*12),0.09,k,k,() => {
+    p.glow(0,-10,26,'#ffb631c4')
+    p.path('M-2 -7 Q-7 -30 0 -31 Q7 -30 2 -7Z',sun,'#79501d',1.2)
+    p.line(-1,-25,0,-12,'#ffffde',1.6)
+    p.oval(0,0,3,3,sun,'#79501d',1)
+    if (perfect) p.oval(-1,-1,1.5,1.5,'#ffffff')
   })
 }
 

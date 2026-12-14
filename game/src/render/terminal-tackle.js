@@ -36,7 +36,7 @@ export function fishingLine(p,s,dip) {
         const { interval, target } = forecast(s,s.cast)
         if (target) preBite(p,x,t,s.cast.wait,interval)
       }
-      if (s.cast.age<0.85 || bite) plunge(p,x,t,bite ? 1.34 : 0.66)
+      if (s.cast.age<0.85 || bite) plunge(p,x,t,bite ? 0.81 : 0.66)
       floatDip(p,x,t,bite,half)
     }
     if (half || bite) {
@@ -48,7 +48,6 @@ export function fishingLine(p,s,dip) {
     p.oval(x-6,y-1,2,2,'#1a3043')
     p.path('M'+x+' '+y+'q0 15 7 4',null,'#fffad8',1.8)
     if (bite) {
-      burstSpray(p,x,t)
       hooksetFlash(p,x,s.cast.timer,perfectHookset(s))
     }
   } else {

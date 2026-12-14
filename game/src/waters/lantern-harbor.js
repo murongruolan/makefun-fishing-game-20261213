@@ -15,12 +15,13 @@ export function harbor(p,s) {
     p.oval(x,y,r,r,light)
     if (i%8===0) p.glow(x,y,8,'#c1e5ffbf')
   }
-  p.glow(159,95,210,'#6ccaff')
-  p.oval(159,95,72,72,null,'#ffffff55',2)
-  p.oval(159,95,65,65,p.wash(30,157,'#ffffdf','#b1eafa'))
-  p.oval(139,79,13,8,'#8ebbe52b')
-  p.oval(169,133,22,10,'#789feb2b')
-  p.local(128,25,0,0.91,0.91,() => beacon(p,phases[3],s.time))
+  // Leave the middle of the vignette clear for the hanging balance.
+  p.glow(68,65,115,'#6ccaffbb')
+  p.oval(68,65,37,37,null,'#ffffff66',1)
+  p.oval(68,65,32,32,p.wash(32,97,'#ffffdf','#b1eafa'))
+  p.oval(57,58,6,4,'#8ebbe52b')
+  p.oval(74,83,11,5,'#789feb2b')
+  p.local(-335,7,0,0.61,0.61,() => beacon(p,phases[3],s.time))
   p.path('M0 92 L35 124 L68 134 L102 172 L179 178 L252 158 L310 101 L344 128 L386 84 L550 180 L0 182Z',navy)
   p.box(0,178,1280,622,sea)
   for (let i=0;i<350;i++) {
@@ -28,7 +29,7 @@ export function harbor(p,s) {
     const x = noise(i+51)*400
     const y = 179+q*q*619
     const length = noise(i)*52+4
-    const shimmer = Math.abs(x-150)<44+q*42
+    const shimmer = Math.abs(x-68)<23+q*31
     p.line(x,y,x+length,y,shimmer ? '#c3eeff8a' : '#5487d499',1.4)
   }
   for (let i=0;i<16;i++) {

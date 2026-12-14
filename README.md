@@ -1,4 +1,4 @@
-# Glasswater Almanac · v2.0
+# Glasswater Almanac · v3.0
 
 [![Make the best fishing game](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
 ![Rank](https://make.fun/badge/best-fishing-game-20261213-1200/murongruolan/makefun-fishing-game-20261213/rank.svg)
@@ -24,7 +24,8 @@ change rhythm during a cast, until a fish starts testing the bait:
 | C | Vertical jig with a slow fall | Deep shelf, below 24m |
 
 Wait through the tightening rings and half dip. Press **Space**, click or tap
-**R** when the float plunges and **STRIKE!** appears. A perfect hookset
+**R** when the float plunges and flashes gold. The hookset prompt stays
+on the top rail, leaving the water clear. A perfect hookset
 (0.12–0.60 seconds into the plunge) takes 18% off the fish's stamina.
 Striking on the nibble spooks it.
 
@@ -45,8 +46,8 @@ The first matching sale earns 1.5×. **L** opens the receipts and illustrated
 
 The browser saves landed fish, daily progress and tackle locally, not mid-cast.
 The four stills in `shots.json` use the same renderers and sale rules as live
-play without touching your save. The noon plate advances a seeded cast into
-the live hookset window. Existing journals resume on Steady.
+play without touching your save. The atlas plate shows the feeding windows
+for the same water and watch as the hooked marlin on the cover.
 
 ## Reproduce
 

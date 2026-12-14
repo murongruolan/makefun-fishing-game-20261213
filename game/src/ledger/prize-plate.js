@@ -2,37 +2,37 @@ import { species } from '../depth/catalogue-of-56-fish-species.js'
 import { brassScale } from './brass-scale.js'
 import { gold, mint, cream, steel } from '../ui/letterpress.js'
 import { shortName } from '../ui/tactics.js'
+import { card } from '../ui/journal-frame.js'
+import { harbor } from '../waters/lantern-harbor.js'
 
 export function prizePlate(p,s,top) {
   const fish = top && species[top.fish]
   const kg = top?.kg ?? 0
-  p.glow(188,444,194,'#ffc56563')
-  for (let i = 0; i < 36; i++) {
-    const a = i*Math.PI/18
-    p.local(188,464,a,1,1,() => {
-      p.line(97,0,163,0,'#ffd58866',1.6)
-    })
-  }
-  p.line(188,227,188,299,'#f3bc68',6)
-  const scaleX = 188
-  const scaleY = 359
-  brassScale(p,scaleX,scaleY,kg,3,1.4)
+  card(p,39,236,317,524)
+  const vignette = p.box(50,247,295,333,'#102e3b',7)
+  p.clip(vignette,() => {
+    p.local(50,247,0,0.78,0.78,() => harbor(p,s))
+    p.box(50,247,295,333,p.wash(247,580,'#052d3a2b','#0b344b88','#0d293b'))
+    p.glow(197,433,172,'#ffca6861')
+  })
+  p.line(197,248,197,295,'#edb269',5)
+  brassScale(p,197,369,kg,3,1.17)
   if (fish) {
-    const x = fish.family === 1 ? 221 : 188
-    const span = fish.family===1 ? 259 : 281
+    const x = fish.family === 1 ? 223 : 197
+    const span = fish.family===1 ? 214 : 245
     const tilt = -0.06
-    p.portrait(p,fish,x,521,span,tilt,0)
+    p.portrait(p,fish,x,515,span,tilt,0)
   }
-  p.label('HARBOR WEIGH-IN',188,601,17,gold,'center')
+  p.label('HARBOR WEIGH-IN',197,598,16,gold,'center')
   const name = fish ? shortName(fish) : 'Awaiting first catch'
-  p.label(name,188,631,25,cream,'center',342,'title')
+  p.label(name,197,627,23,cream,'center',283,'title')
   const rank = fish?.rank === 3 ? 'TROPHY  ·  ' : ''
-  p.label(rank+kg.toFixed(1)+' kg',188,665,25,mint,'center')
+  p.label(rank+kg.toFixed(1)+' kg',197,659,22,mint,'center')
   const finished = s.book.complete
   const action = finished ?
     'Start day '+(s.book.day+1) :
     'Return to water'
-  p.button(p,'close',action,48,702,279,54,true,20)
+  p.button(p,'close',action,58,691,279,49,true,19)
   if (!fish) {
     emptyPlate(p)
   }

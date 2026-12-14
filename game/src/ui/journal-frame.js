@@ -7,7 +7,7 @@ const sections = [
   ['log','Day log  L']
 ]
 
-export function frame(p,s,title,kicker) {
+export function frame(p,s,title,kicker,series='A L M A N A C') {
   p.box(0,0,1280,800,p.wash(0,800,
     '#173945','#0b1f30','#071526'))
   p.box(0,0,1280,800,p.sweep(0,0,1280,800,
@@ -28,7 +28,7 @@ export function frame(p,s,title,kicker) {
     rivet(p,x,776)
   }
   compass(p,66,61,72)
-  p.label('G L A S S W A T E R   /   A L M A N A C',117,34,13,steel)
+  p.label('G L A S S W A T E R   /   '+series,117,34,13,steel)
   p.label(title,115,72,38,cream,'left',658,'title')
   p.label(kicker,1238,39,17,gold,'right',439)
   if (s.book.complete) {
@@ -50,4 +50,15 @@ export function panel(p,x,y,w,h) {
     '#e2b77b55',
     '#e2b77b00')
   p.line(x+9,y,x+w-9,y,shine)
+}
+
+export function card(p,x,y,w,h) {
+  const enamel = p.wash(y,y+h,'#173a46','#102a39','#0b1c2b')
+  p.box(x+2,y+4,w,h,'#040d1777',9)
+  p.box(x,y,w,h,enamel,9,'#be8e50',1.6)
+  p.box(x+5,y+5,w-10,h-10,null,5,'#64878355')
+  for (const u of [x+9,x+w-9]) {
+    rivet(p,u,y+9)
+    rivet(p,u,y+h-9)
+  }
 }

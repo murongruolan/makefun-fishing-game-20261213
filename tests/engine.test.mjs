@@ -113,12 +113,20 @@ test('the perfect window reduces stamina but never awards a free catch',() => {
   assert.equal(perfect.fight.stamina,ordinary.fight.stamina*0.82)
 })
 
-test('the coral plate is a reproducible live bite, not a painted substitute',() => {
-  const s = fieldPlate('bite',silent)
-  assert.equal(s.water.id,4)
-  assert.equal(s.phase.id,1)
-  assert.equal(s.book.log.length,5)
-  assert.equal(dayWorth(s.book),640)
+test('the atlas previews the current watch; a live noon cast still hooks a reef fish',() => {
+  const atlas = fieldPlate('atlas',silent)
+  assert.equal(atlas.page,'atlas')
+  assert.equal(atlas.focus,atlas.water.id)
+  assert.equal(atlas.preview,atlas.phase.id)
+  const book = newBook()
+  Object.assign(book,{water:4,phase:1,day:2,equipped:[2,8,14,20],slot:2,cadence:1})
+  book.owned.push(2,8)
+  const s = voyage(book,1375,silent,true)
+  s.trim = 2/3
+  castOff(s,1)
+  for (let i=0;i<540 && s.mode!=='bite';i++) update(s,dt)
+  assert.equal(s.mode,'bite')
+  for (let i=0;i<19;i++) update(s,dt)
   assert.equal(s.cast.fish.id,32)
   assert.equal(s.rig.lure.name,'Crankbait')
   assert.ok(perfectHookset(s))

@@ -5,13 +5,14 @@ import { orderBoard, loadout } from '../shop/order-board.js'
 import { compare, itemStatus } from '../shop/tackle-shop-and-fishmonger-orders.js'
 import { gold as price, dayWorth } from '../ledger/counted-catches-and-day-worth-log.js'
 import { tackleIcon } from '../gear/tackle-icons.js'
-import { storefront, card, ink, sepia, rust, teal, passage } from './parchment.js'
+import { frame, card } from './journal-frame.js'
+import { navy, cream, gold, steel, mint } from './letterpress.js'
+import { passage } from '../shop/quick-travel.js'
 
 export function outfitter(p,s) {
   const book = s.book
   const funds = "DAY'S WORTH: "+price(dayWorth(book))+'    /    BANK: '+price(book.bank)
-  storefront(p)
-  p.label(funds,1238,35,20,teal,'right',436)
+  frame(p,s,'Harbor Tackle & Boatwright',funds,'24 GEAR ITEMS')
   displayCases(p,s)
   loadout(p,s)
   orderBoard(p,s)
@@ -27,14 +28,14 @@ export function outfitter(p,s) {
     'New lures replace slot '+slot+'. Use 1–4 to change slots.',
     'Higher sonar speeds up strikes and extends the bite window.'
   ][item.kind]
-  p.oval(112,617,44,44,ink,'#b78644',3)
+  p.oval(112,617,44,44,navy,'#b78644',3)
   tackleIcon(p,item,112,617,65)
-  p.label(item.name,179,596,30,rust,'left',227,'title')
-  p.label(compare(book,item,gear),421,596,24,teal,'left',487)
-  p.label(desc,181,642,18,sepia,'left',712)
+  p.label(item.name,179,596,30,cream,'left',227,'title')
+  p.label(compare(book,item,gear),421,596,24,mint,'left',487)
+  p.label(desc,181,642,18,steel,'left',712)
   const notice = s.notice>0 ? s.message : preview(book,item)
-  p.label(notice,1075,586,17,ink,'center',275)
-  p.button(p,'buy',action,937,605,276,49,false,20)
+  p.label(notice,1075,586,17,gold,'center',275)
+  p.button(p,'buy',action,937,605,276,49,true,20)
   passage(p,s)
 }
 
